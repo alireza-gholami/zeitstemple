@@ -1,6 +1,6 @@
 importScripts('https://gstatic.com');
 importScripts('https://gstatic.com');
-import { initializeApp } from "firebase/app";
+
 
 firebase.initializeApp({
   apiKey: "AIzaSyCPlKBDegtq933d8kimnj77f6Sh0QI7G1Q",
