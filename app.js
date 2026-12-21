@@ -35,17 +35,24 @@ function resetDay() {
   updateUI();
 }
 
-function fastForward14Min() {
-  if (state.mode === 'idle') {
-    alert('Starte zuerst Arbeit oder Pause, um 14 Min. vorzuspringen.');
+let debugStep = 0;
+function jumpToTestTime() {
+  if (state.mode !== 'work') {
+    alert('Bitte zuerst auf „Arbeit“ drücken, dann springt die Zeit vor.');
     return;
   }
-  const fifteenMinMs = 14 * 60 * 1000;
-  if (state.mode === 'work') state.workMs += fifteenMinMs;
-  if (state.mode === 'pause') state.pauseMs += fifteenMinMs;
+  const targets = [
+    (5 * 3600 + 44 * 60 + 50) * 1000, // 05:44:50 (10s vor 6h-Alarm)
+    (8 * 3600 + 44 * 60 + 50) * 1000, // 08:44:50 (10s vor 9h-Alarm)
+    (9 * 3600 + 44 * 60 + 50) * 1000  // 09:44:50 (10s vor 10h-Alarm)
+  ];
+  state.workMs = targets[debugStep % targets.length];
+  state.lastTimestamp = Date.now();
+  debugStep++;
   save();
   updateUI();
 }
+
 
 
 function formatTime(ms) {
@@ -154,7 +161,7 @@ document.getElementById('btnWork').addEventListener('click', () => startMode('wo
 document.getElementById('btnPause').addEventListener('click', () => startMode('pause'));
 document.getElementById('btnNotify').addEventListener('click', requestNotifications);
 document.getElementById('btnReset').addEventListener('click', resetDay);
-document.getElementById('btnFastForward').addEventListener('click', fastForward14Min);
+document.getElementById('btnDebug').addEventListener('click', jumpToTestTime);
 
 
 const params = new URLSearchParams(window.location.search);
