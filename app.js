@@ -206,3 +206,4 @@ document.getElementById('btnDebug').addEventListener('click', async () => {
 if (state.fcmToken) document.getElementById('btnNotify').textContent = '✅ Push aktiv';
 setInterval(updateUI, 1000);
 updateUI();
+
