@@ -1,6 +1,6 @@
 {
-  "name": "StempelUhr",
-  "short_name": "StempelUhr",
+  "name": "Zeiterfassung",
+  "short_name": "Zeiterfassung",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#000000",
