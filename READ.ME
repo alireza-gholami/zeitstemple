@@ -1,0 +1,40 @@
+Hier ist eine kompakte Zusammenfassung deines Projekts, damit wir beim nächsten Mal direkt nahtlos weitermachen können:
+
+Projekt-Übersicht: Web-App (PWA) „Zeiterfassung“
+
+• Ziel: Minimalistische iPhone-Zeiterfassungs-App (ohne App Store / Xcode) nach deutschem Arbeitszeitgesetz (30 Min. Pause ab 6h, 45 Min. Pause ab 9h, max. 10h Arbeitszeit) mit Sperrbildschirm-Benachrichtigungen 15 Min. vor den Grenzen.
+• Hosting & Code: Öffentliches GitHub-Repository (SHA-1) mit GitHub Pages als Web-App, lokal auf dem MacBook in VS Code verwaltet.
+
+Aktuelle Dateistruktur im Projektordner
+
+1. index.html: Minimalistisches iOS-Design (Dark/Light-Mode), Live-Timer, zwei große Buttons (Arbeit / Pause), mehrfarbiger 8h-Tagesverlauf-Balken (Grün = Arbeit, Gelb = Pause) sowie Fußzeilen-Buttons (Push aktivieren, Test (1m), Reset).
+2. app.js: Komplette Logik, Speicherung im localStorage (zeiterfassung_fb_v2) über echte Zeitstempel (Date.now()), Segment-Berechnung für den Balken und Firebase-Anbindung (lädt Firebase dynamisch über CDN = "https://www.gstatic.com" + "/firebasejs/10.12.2/").
+3. manifest.json & icon.svg: PWA-Konfiguration auf den Namen „Zeiterfassung“ mit eigenem App-Icon für den iPhone-Home-Bildschirm.
+4. firebase-messaging-sw.js: Service Worker für den Empfang von Push-Mitteilungen im Hintergrund/Sperrbildschirm.
+5. check_alarms.js & .github/workflows/push.yml: Kostenloser GitHub Actions Cronjob (läuft alle 5 Minuten), der mithilfe des geheimen GitHub Secrets FIREBASE_SERVICE_ACCOUNT in Firestore nach fälligen Alarmen sucht und diese per Firebase Cloud Messaging (FCM) an dein iPhone sendet.
+
+Backend & Sicherheit (Firebase)
+
+• Firebase-Projekt „Zeiterfassung“ (kostenloser Spark-Tarif): Web-App registriert, VAPID-Key generiert und Cloud Firestore aktiviert.
+• Firestore-Regeln: Abgesichert, sodass nur das einzelne Dokument alarms/user_device beschrieben werden darf.
+• Geheime Schlüssel: Der Admin-Schlüssel (FIREBASE_SERVICE_ACCOUNT) liegt sicher verschlüsselt in den GitHub Repository Secrets.
+Möchtest du beim nächsten Mal noch etwas Bestimmtes ergänzen (z. B. den „⚡ Test (1m)“-Button entfernen oder einen CSV-Export hinzufügen), sobald du bereit bist?
+KI-Antworten können Fehler enthalten. Weitere Informationen
+
+
+Hier ist eine kurze Übersicht deiner App „Zeiterfassung“ und ihrer Funktionen:
+
+Was ist das für eine App?
+
+Eine minimalistische Web-App (PWA) für das iPhone im iOS-Design (inklusive Dark- und Light-Mode), die kostenlos über GitHub Pages läuft und sich wie eine normale App auf dem Home-Bildschirm installieren lässt.
+
+Alle Funktionen im Überblick:
+
+• Ein-Klick-Stempeln: Zwei große Buttons („Arbeit“ und „Pause“), zwischen denen du beliebig oft wechseln kannst.
+• Zuverlässige Hintergrund-Messung: Die Zeiten werden über echte Zeitstempel lokal auf dem iPhone gespeichert – auch wenn du die App komplett schließt, läuft die Zeit exakt weiter.
+• Visueller Tagesverlauf (8h-Balken): Ein mehrfarbiger Fortschrittsbalken zeigt deinen bisherigen Arbeitstag chronologisch an (Grün = Arbeitsblöcke, Gelb = Pausenblöcke) inklusive Prozentanzeige für das 8-Stunden-Soll.
+• Automatische Pausen- & Arbeitszeit-Alarme (ArbZG):
+	• 15 Min. vor 6 Stunden (bei 05:45 Std.): Erinnerung an die gesetzliche 30-Minuten-Pause.
+	• 15 Min. vor 9 Stunden (bei 08:45 Std.): Erinnerung an die insgesamt 45-Minuten-Pause.
+	• 15 Min. vor 10 Stunden (bei 09:45 Std.): Warnung vor der maximalen Höchstarbeitszeit.
+• Sperrbildschirm-Benachrichtigungen: Über Firebase Cloud Messaging und einen kostenlosen GitHub-Hintergrunddienst kommen die Erinnerungen mit Ton direkt auf deinen gesperrten iPhone-Bildschirm – und passen sich bei jeder Pause automatisch an die neue Restzeit an.
