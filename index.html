@@ -86,7 +86,6 @@
       font-weight: 700;
       color: #fff;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
     }
     .btn:active { transform: scale(0.96); }
     .btn:disabled { opacity: 0.35; cursor: default; transform: none; }
@@ -115,7 +114,7 @@
 </head>
 <body>
   <div class="header">
-    <span id="statusBadge" class="status-badge">Bereit</span>
+    <span id="statusBadge" class="status-badge">Bereit zum Stempeln</span>
   </div>
 
   <div class="timers">
@@ -136,19 +135,19 @@
   <div id="warningBox" class="warning-box"></div>
 
   <div class="controls">
-    <button id="btnWork" class="btn btn-work" onclick="startMode('work')">Arbeit</button>
-    <button id="btnPause" class="btn btn-pause" onclick="startMode('pause')" disabled>Pause</button>
+    <button type="button" id="btnWork" class="btn btn-work">Arbeit</button>
+    <button type="button" id="btnPause" class="btn btn-pause" disabled>Pause</button>
   </div>
 
   <div class="footer-actions">
-    <button id="btnNotify" class="btn-small" onclick="requestNotifications()">🔔 Hinweise aktivieren</button>
-    <button class="btn-small btn-reset" onclick="resetDay()">Tag beenden</button>
+    <button type="button" id="btnNotify" class="btn-small">🔔 Hinweise aktivieren</button>
+    <button type="button" id="btnReset" class="btn-small btn-reset">Tag beenden</button>
   </div>
 
   <script>
-    const STORAGE_KEY = 'stempeluhr_v1';
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-      mode: 'idle', // 'idle' | 'work' | 'pause'
+    const STORAGE_KEY = 'stempeluhr_v2';
+    let state = {
+      mode: 'idle',
       lastTimestamp: null,
       workMs: 0,
       pauseMs: 0,
@@ -157,8 +156,15 @@
       notified10h: false
     };
 
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state = Object.assign(state, JSON.parse(saved));
+    } catch (e) {}
+
     function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
     function startMode(newMode) {
@@ -199,20 +205,22 @@
 
     async function requestNotifications() {
       if (!('Notification' in window)) {
-        alert('Benachrichtigungen werden von diesem Browser nicht unterstützt.');
+        alert('Bitte die Seite erst in Safari über "Teilen -> Zum Home-Bildschirm" hinzufügen und über das App-Icon öffnen!');
         return;
       }
       const perm = await Notification.requestPermission();
       if (perm === 'granted') {
         document.getElementById('btnNotify').textContent = '✅ Hinweise aktiv';
         sendNotification('StempelUhr', 'Benachrichtigungen für Pausen & 10h-Limit sind aktiv.');
+      } else {
+        alert('Bitte erlaube Mitteilungen in den iPhone-Einstellungen für StempelUhr.');
       }
     }
 
     function sendNotification(title, body) {
       if ('Notification' in window && Notification.permission === 'granted') {
         if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-          navigator.serviceWorker.ready.then(reg => reg.showNotification(title, { body, icon: 'icon.svg' }));
+          navigator.serviceWorker.ready.then(reg => reg.showNotification(title, { body }));
         } else {
           new Notification(title, { body });
         }
@@ -225,33 +233,28 @@
       const warnBox = document.getElementById('warningBox');
       const reqPauseEl = document.getElementById('reqPauseDisplay');
 
-      // Pflichtpause anzeigen
       if (workMin >= 540) reqPauseEl.textContent = '45 Min.';
       else if (workMin >= 360) reqPauseEl.textContent = '30 Min.';
       else reqPauseEl.textContent = '0 Min.';
 
-      // 5h 45m -> Warnung 15 Min vor 6h (wenn < 30 Min Pause)
       if (workMin >= 345 && pauseMin < 30 && !state.notified6h) {
         state.notified6h = true;
         save();
         sendNotification('Pause einlegen! (6h-Regel)', 'In 15 Min. erreichst du 6 Std. Arbeitszeit. Bitte 30 Min. Pause machen.');
       }
 
-      // 8h 45m -> Warnung 15 Min vor 9h (wenn < 45 Min Pause)
       if (workMin >= 525 && pauseMin < 45 && !state.notified9h) {
         state.notified9h = true;
         save();
         sendNotification('Pause verlängern! (9h-Regel)', 'In 15 Min. erreichst du 9 Std. Arbeitszeit. Insgesamt sind 45 Min. Pause nötig.');
       }
 
-      // 9h 45m -> Warnung 15 Min vor 10h Höchstarbeitszeit
       if (workMin >= 585 && !state.notified10h) {
         state.notified10h = true;
         save();
         sendNotification('Achtung: 10h-Limit!', 'In 15 Min. erreichst du die gesetzliche Höchstarbeitszeit von 10 Stunden.');
       }
 
-      // Visuelle Hinweise in der App
       if (workMin >= 600) {
         warnBox.style.display = 'block';
         warnBox.textContent = '🛑 Maximale Arbeitszeit von 10 Stunden erreicht!';
@@ -287,7 +290,7 @@
         btnWork.disabled = true;
         btnPause.disabled = false;
       } else if (state.mode === 'pause') {
-badge.textContent = '❚❚ Pause läuft';
+        badge.textContent = '❚❚ Pause läuft';
 badge.className = 'status-badge status-pause';
 btnWork.disabled = false;
 btnPause.disabled = true;
@@ -299,7 +302,10 @@ btnPause.disabled = true;
 }
 checkRules(curWork, curPause);
 }
-// URL-Shortcuts auswerten (Long-Press auf App-Icon)
+document.getElementById('btnWork').addEventListener('click', () => startMode('work'));
+document.getElementById('btnPause').addEventListener('click', () => startMode('pause'));
+document.getElementById('btnNotify').addEventListener('click', requestNotifications);
+document.getElementById('btnReset').addEventListener('click', resetDay);
 const params = new URLSearchParams(window.location.search);
 if (params.get('action') === 'work' && state.mode !== 'work') {
 startMode('work');
@@ -312,7 +318,7 @@ if ('Notification' in window && Notification.permission === 'granted') {
 document.getElementById('btnNotify').textContent = '✅ Hinweise aktiv';
 }
 if ('serviceWorker' in navigator) {
-navigator.serviceWorker.register('sw.js');
+navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 setInterval(updateUI, 1000);
 updateUI();
