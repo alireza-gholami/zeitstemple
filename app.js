@@ -19,7 +19,6 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const messaging = getMessaging(app);
 
-const STORAGE_KEY = 'zeiterfassung_fb_v1';
 const STORAGE_KEY = 'zeiterfassung_fb_v2';
 let state = { mode: 'idle', lastTimestamp: null, workMs: 0, pauseMs: 0, segments: [], fcmToken: null };
 try {
