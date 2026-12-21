@@ -35,6 +35,19 @@ function resetDay() {
   updateUI();
 }
 
+function fastForward15Min() {
+  if (state.mode === 'idle') {
+    alert('Starte zuerst Arbeit oder Pause, um 15 Min. vorzuspringen.');
+    return;
+  }
+  const fifteenMinMs = 15 * 60 * 1000;
+  if (state.mode === 'work') state.workMs += fifteenMinMs;
+  if (state.mode === 'pause') state.pauseMs += fifteenMinMs;
+  save();
+  updateUI();
+}
+
+
 function formatTime(ms) {
   const totalSec = Math.floor(ms / 1000);
   const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
@@ -141,6 +154,8 @@ document.getElementById('btnWork').addEventListener('click', () => startMode('wo
 document.getElementById('btnPause').addEventListener('click', () => startMode('pause'));
 document.getElementById('btnNotify').addEventListener('click', requestNotifications);
 document.getElementById('btnReset').addEventListener('click', resetDay);
+document.getElementById('btnFastForward').addEventListener('click', fastForward15Min);
+
 
 const params = new URLSearchParams(window.location.search);
 if (params.get('action') === 'work' && state.mode !== 'work') {
