@@ -1,6 +1,8 @@
-import { initializeApp } from "https://gstatic.com";
-import { getFirestore, doc, setDoc, deleteDoc } from "https://gstatic.com";
-import { getMessaging, getToken } from "https://gstatic.com";
+const CDN = "https://www.gstatic.com" + "/firebasejs/10.12.2/";
+const { initializeApp } = await import(CDN + "firebase-app.js");
+const { getFirestore, doc, setDoc, deleteDoc } = await import(CDN + "firebase-firestore.js");
+const { getMessaging, getToken } = await import(CDN + "firebase-messaging.js");
+
 
 
 const firebaseConfig = {

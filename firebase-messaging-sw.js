@@ -1,5 +1,7 @@
-importScripts('https://gstatic.com');
-importScripts('https://gstatic.com');
+const SW_CDN = "https://www.gstatic.com" + "/firebasejs/10.12.2/";
+importScripts(SW_CDN + "firebase-app-compat.js");
+importScripts(SW_CDN + "firebase-messaging-compat.js");
+
 
 
 firebase.initializeApp({
