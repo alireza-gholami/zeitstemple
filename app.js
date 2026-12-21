@@ -20,10 +20,12 @@ const db = getFirestore(app);
 const messaging = getMessaging(app);
 
 const STORAGE_KEY = 'zeiterfassung_fb_v1';
-let state = { mode: 'idle', lastTimestamp: null, workMs: 0, pauseMs: 0, fcmToken: null };
+const STORAGE_KEY = 'zeiterfassung_fb_v2';
+let state = { mode: 'idle', lastTimestamp: null, workMs: 0, pauseMs: 0, segments: [], fcmToken: null };
 try {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) state = Object.assign(state, JSON.parse(saved));
+  if (!Array.isArray(state.segments)) state.segments = [];
 } catch (e) {}
 
 function save() {
@@ -89,8 +91,12 @@ async function enablePush() {
 
 async function startMode(newMode) {
   const now = Date.now();
-  if (state.mode === 'work' && state.lastTimestamp) state.workMs += now - state.lastTimestamp;
-  else if (state.mode === 'pause' && state.lastTimestamp) state.pauseMs += now - state.lastTimestamp;
+  if ((state.mode === 'work' || state.mode === 'pause') && state.lastTimestamp) {
+    const delta = now - state.lastTimestamp;
+    if (state.mode === 'work') state.workMs += delta;
+    if (state.mode === 'pause') state.pauseMs += delta;
+    state.segments.push({ type: state.mode, ms: delta });
+  }
   state.mode = newMode;
   state.lastTimestamp = now;
   save();
@@ -100,7 +106,7 @@ async function startMode(newMode) {
 
 async function resetDay() {
   if (!confirm('Heutigen Arbeitstag wirklich beenden und auf 00:00 zurücksetzen?')) return;
-  state.mode = 'idle'; state.lastTimestamp = null; state.workMs = 0; state.pauseMs = 0;
+  state.mode = 'idle'; state.lastTimestamp = null; state.workMs = 0; state.pauseMs = 0; state.segments = [];
   save();
   updateUI();
   await syncAlarmToFirebase();
@@ -114,15 +120,44 @@ function formatTime(ms) {
   return `${h}:${m}:${s}`;
 }
 
+function renderTimeline(allSegments, curWorkMs) {
+  const bar = document.getElementById('timelineBar');
+  const label = document.getElementById('progressLabel');
+  if (!bar || !label) return;
+
+  const eightHoursMs = 8 * 3600 * 1000;
+  const totalMs = allSegments.reduce((sum, seg) => sum + seg.ms, 0);
+  const scaleMs = Math.max(eightHoursMs, totalMs);
+
+  const pct8h = Math.round((curWorkMs / eightHoursMs) * 100);
+  label.textContent = `${pct8h}% von 8h`;
+
+  bar.innerHTML = allSegments.map(seg => {
+    const widthPct = (seg.ms / scaleMs) * 100;
+    const cls = seg.type === 'work' ? 'seg-work' : 'seg-pause';
+    return `<div class="${cls}" style="width:${widthPct.toFixed(3)}%"></div>`;
+  }).join('');
+}
+
 function updateUI() {
   const now = Date.now();
   let curWork = state.workMs;
   let curPause = state.pauseMs;
-  if (state.mode === 'work' && state.lastTimestamp) curWork += now - state.lastTimestamp;
-  if (state.mode === 'pause' && state.lastTimestamp) curPause += now - state.lastTimestamp;
+  const liveSegments = [...state.segments];
+
+  if (state.mode === 'work' && state.lastTimestamp) {
+    const delta = now - state.lastTimestamp;
+    curWork += delta;
+    liveSegments.push({ type: 'work', ms: delta });
+  } else if (state.mode === 'pause' && state.lastTimestamp) {
+    const delta = now - state.lastTimestamp;
+    curPause += delta;
+    liveSegments.push({ type: 'pause', ms: delta });
+  }
 
   document.getElementById('workDisplay').textContent = formatTime(curWork);
   document.getElementById('pauseDisplay').textContent = formatTime(curPause);
+  renderTimeline(liveSegments, curWork);
 
   const workMin = curWork / 60000;
   const reqPauseEl = document.getElementById('reqPauseDisplay');
@@ -154,10 +189,19 @@ document.getElementById('btnNotify').addEventListener('click', enablePush);
 document.getElementById('btnReset').addEventListener('click', resetDay);
 document.getElementById('btnDebug').addEventListener('click', async () => {
   if (!state.fcmToken) { alert('Bitte zuerst auf „🔔 Push aktivieren“ tippen!'); return; }
-  state.mode = 'work'; state.workMs = (5 * 3600 + 44 * 60) * 1000; state.lastTimestamp = Date.now();
+  const demoWork = (5 * 3600 + 44 * 60) * 1000;
+  state.mode = 'work';
+  state.workMs = demoWork;
+  state.pauseMs = 20 * 60 * 1000;
+  state.segments = [
+    { type: 'work', ms: 3 * 3600 * 1000 },
+    { type: 'pause', ms: 20 * 60 * 1000 },
+    { type: 'work', ms: 2 * 3600 * 1000 + 44 * 60 * 1000 }
+  ];
+  state.lastTimestamp = Date.now();
   save(); updateUI();
   await syncAlarmToFirebase(60000, 'Test-Alarm (1 Min.)', 'Sperrbildschirm-Push über Firebase funktioniert!');
-  alert('Test-Alarm für in 1 Minute in Firebase gespeichert! Du kannst das Handy jetzt sperren.');
+  alert('Test-Alarm & Demo-Balken gesetzt!');
 });
 
 if (state.fcmToken) document.getElementById('btnNotify').textContent = '✅ Push aktiv';
