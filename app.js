@@ -2,6 +2,7 @@ import { initializeApp } from "https://gstatic.com";
 import { getFirestore, doc, setDoc, deleteDoc } from "https://gstatic.com";
 import { getMessaging, getToken } from "https://gstatic.com";
 
+
 const firebaseConfig = {
   apiKey: "AIzaSyCPlKBDegtq933d8kimnj77f6Sh0QI7G1Q",
   authDomain: "zeiterfassung-74f56.firebaseapp.com",
