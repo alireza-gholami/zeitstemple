@@ -13,17 +13,5 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ],
-  "shortcuts": [
-    {
-      "name": "Arbeit starten",
-      "short_name": "Arbeit",
-      "url": "./index.html?action=work"
-    },
-    {
-      "name": "Pause starten",
-      "short_name": "Pause",
-      "url": "./index.html?action=pause"
-    }
   ]
 }

@@ -38,11 +38,6 @@
     .main-time { font-size: 56px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0 16px; }
     .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid rgba(142,142,147,0.2); padding-top: 16px; }
     .sub-val { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 4px; }
-    .warning-box {
-      display: none; background: rgba(255, 59, 48, 0.15); color: var(--danger);
-      padding: 12px 16px; border-radius: 14px; font-size: 14px; font-weight: 600;
-      margin-bottom: 16px; text-align: center;
-    }
     .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: auto; }
     .btn {
       border: none; border-radius: 24px; height: 120px; font-size: 24px;
@@ -78,16 +73,15 @@
       </div>
     </div>
   </div>
-  <div id="warningBox" class="warning-box"></div>
   <div class="controls">
     <button type="button" id="btnWork" class="btn btn-work">Arbeit</button>
     <button type="button" id="btnPause" class="btn btn-pause" disabled>Pause</button>
   </div>
-    <div class="footer-actions">
-    <button type="button" id="btnNotify" class="btn-small">🔔 Hinweise</button>
-    <button type="button" id="btnDebug" class="btn-small">⚡ Test-Zeit</button>
+  <div class="footer-actions">
+    <button type="button" id="btnNotify" class="btn-small">🔔 Push aktivieren</button>
+    <button type="button" id="btnDebug" class="btn-small">⚡ Test (1m)</button>
     <button type="button" id="btnReset" class="btn-small btn-reset">Reset</button>
   </div>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
